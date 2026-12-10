@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Valproef: meet de val van een bal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10293e;--blue:#2d7bb7;--bg:#f1edea;--chip:#dce7ec;--line:#e1dbd7;--ok:#1f9d8a;--bad:#c0392b;--hot:#ff2d7a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--navy);font:19px/1.4 Figtree,"Avenir Next","Trebuchet MS",system-ui,sans-serif;padding:0 max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-x:hidden}
+.wrap{max-width:1280px;margin:0 auto}
+/* header */
+.hdr{margin:max(8px,env(safe-area-inset-top)) 0 18px;border-radius:22px 22px 36px 36px;padding:22px 26px;color:#fff;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:radial-gradient(circle at 78% 130%,rgba(255,110,90,.45),transparent 38%),radial-gradient(circle at 12% -20%,rgba(255,255,255,.28),transparent 40%),linear-gradient(120deg,#2a85a6,#58aabf 55%,#2f7fb0);box-shadow:0 8px 22px rgba(30,100,140,.22)}
+.crumbs{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.05rem;flex-wrap:wrap}
+.crumbs .sep{opacity:.7}
+.logo{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9b8,#f6c344 55%,#d19a14);box-shadow:0 6px 8px rgba(0,0,0,.25)}
+.logo.hop{animation:hop .9s cubic-bezier(.3,0,.6,1)}
+.bd{display:inline-grid;place-items:center;min-width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.28);font-weight:800}
+.pill{min-height:46px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:transparent;color:#fff;padding:6px 20px;font-weight:700}
+.pill:hover:not(:disabled){background:rgba(255,255,255,.18);box-shadow:none}
+#bt.sw{animation:swt .5s cubic-bezier(.2,.9,.25,1)}
+/* pagina */
+.page{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:14px;align-items:start}
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);min-width:0}
+@media (min-width:900px) and (orientation:landscape){.layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.s5{grid-template-columns:minmax(0,1fr)!important}
+.s5 #stage{display:none}
+.s1 #nav,.s3 #nav,.s4 #nav,.s5 #nav{display:none}
+#stage{background:#fff;border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(16,41,62,.08);animation:rise .5s cubic-bezier(.2,.9,.25,1)}
+/* rechter stappenbalk */
+#rail{position:sticky;top:12px;display:grid;gap:14px;justify-items:center}
+.rb{position:relative;width:50px;height:50px;min-height:0;padding:0;border-radius:15px;border:2px solid var(--line);background:#fff;color:#5b7482;font-weight:800;font-size:1.05rem;transition:background .35s,color .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rb.done{color:var(--blue);border-color:#b9d3e6}
+.rb.done::after{content:"";position:absolute;right:-5px;bottom:-5px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:3px solid var(--bg)}
+.rb.cur{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.14);box-shadow:0 6px 14px rgba(45,123,183,.4)}
+.rb.cur::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--blue);border-left:0}
+/* stappen en vragen */
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.sh .bd{background:var(--blue);color:#fff;min-width:44px;height:44px;border-radius:13px;font-size:1.2rem}
+h2{font-size:1.5rem;margin:0}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:22px 0}
+.lt{width:44px;height:44px;border-radius:13px;background:var(--chip);display:grid;place-items:center;font-weight:800}
+.qt{font-weight:800;font-size:1.2rem;margin:7px 0 12px}
+.hint{font-size:.92rem;color:#587181;margin:8px 0}
+.res{font-size:1.25rem;font-weight:800;color:var(--ok);margin:8px 0}
+.res.no{color:var(--bad)}
+button,input,select{font:inherit}
+button{min-height:56px;border-radius:16px;border:2px solid #d9d3cf;background:#fff;color:var(--navy);padding:8px 20px;font-weight:800;touch-action:manipulation;cursor:pointer;transition:transform .12s,box-shadow .25s,background .25s,color .25s}
+button:hover:not(:disabled){box-shadow:0 6px 14px rgba(16,41,62,.16)}
+button:active:not(:disabled){transform:scale(.94)}
+button.main{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(45,123,183,.18)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>button{flex:1 1 110px}
+.file{position:relative;display:block;text-align:center;padding:20px;border:2px dashed var(--blue);border-radius:20px;font-weight:800;color:var(--blue);background:#fff;transition:transform .15s}
+.file:active{transform:scale(.97)}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.chipv{display:inline-block;margin-left:12px;font-weight:800;color:var(--ok)}
+.vbox{position:relative;width:fit-content;max-width:100%;margin:0 auto;line-height:0;background:#0b1a20;border-radius:16px;overflow:hidden}
+video{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;min-width:280px;min-height:170px}
+#ov{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tag{position:absolute;left:10px;top:10px;line-height:1.2;background:rgba(16,41,62,.85);color:#fff;font-weight:800;padding:6px 14px;border-radius:20px;pointer-events:none}
+#nav{margin-top:10px}
+#frameNo{font-size:1.5rem;font-weight:800;text-align:center}
+input[type=range]{width:100%;height:46px;accent-color:var(--blue)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tools button{padding:6px 2px;font-size:1.2rem}
+.hc{display:flex;gap:10px;align-items:center;margin:12px 0 0}
+.hc input{width:5.5em;min-height:52px;font-size:1.2rem;text-align:center;border:2px solid var(--line);border-radius:16px;background:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+progress{width:100%;height:16px;accent-color:var(--ok)}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.foot #next{flex:1;font-size:1.2rem}
+#next.ready{animation:pulse 1.8s infinite}
+.r5{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media (min-width:900px) and (orientation:landscape){.r5{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+.cc{background:#fff;border-radius:22px;padding:12px;box-shadow:0 6px 18px rgba(16,41,62,.08);min-width:0}
+#chart{display:block;margin:0 auto;max-width:100%}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--line);padding:8px 0}
+h3{margin:0 0 4px;font-size:1.15rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:right}
+th{background:var(--chip)}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700}
+.pop{animation:pop .5s}
+/* slide-animaties */
+.pn[hidden]{display:none}
+.pn.in-r{animation:inR .55s cubic-bezier(.2,.9,.25,1) both}
+.pn.in-l{animation:inL .55s cubic-bezier(.2,.9,.25,1) both}
+.pn.out-l{animation:outL .22s ease-in forwards}
+.pn.out-r{animation:outR .22s ease-in forwards}
+.pn.in-r .q,.pn.in-l .q,.pn.in-r .r5,.pn.in-l .r5{animation:rise .6s cubic-bezier(.2,.9,.25,1) both}
+.pn .q:nth-of-type(2){animation-delay:.1s!important}.pn .q:nth-of-type(3){animation-delay:.2s!important}
+@keyframes inR{from{opacity:0;transform:translateX(90px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes outL{to{opacity:0;transform:translateX(-70px)}}
+@keyframes outR{to{opacity:0;transform:translateX(70px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes swt{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-16px) scaleY(1.1)}55%{transform:translateY(0) scale(1.2,.8)}75%{transform:translateY(-6px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,41,62,.45)}70%,100%{box-shadow:0 0 0 16px rgba(16,41,62,0)}}
+.cf{position:fixed;width:10px;height:15px;border-radius:2px;z-index:99;pointer-events:none;animation:cf 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0)}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}100%{transform:translate(var(--dx),calc(var(--dy) + 70vh)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hdr">
+  <div class="crumbs"><span class="logo" id="logo"></span><span>Valproef</span><span class="sep">›</span><span class="bd" id="bn">1</span><span id="bt">Video en fps</span></div>
+  <button class="pill" id="again">Opnieuw beginnen</button>
+</header>
+
+<div class="page">
+<div class="layout s1" id="layout">
+
+<div id="stage">
+  <div class="vbox"><video id="v" playsinline muted preload="auto"></video><canvas id="ov"></canvas><div id="tag"></div></div>
+  <div id="nav">
+    <div id="frameNo">Frame 0</div>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="Tijdlijn">
+    <div class="tools"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></div>
+  </div>
+</div>
+
+<div id="panel">
+
+<section class="pn" data-n="1">
+  <div class="sh"><span class="bd">1</span><h2>Video en fps</h2></div>
+  <div class="q"><span class="lt">A</span><div><p class="qt">Kies de video van de valproef.</p>
+    <label class="file">📁 Kies je video<input type="file" id="file" accept="video/*"></label><p class="hint" id="vinfo"></p></div></div>
+  <div class="q"><span class="lt">B</span><div><p class="qt">Hoeveel fps heeft je video?</p>
+    <div class="row" id="fpsBtns"><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120 (Slo-mo)</button><button data-fps="240">240 (Slo-mo)</button></div>
+    <p class="qt" id="ft" style="margin-bottom:0"></p></div></div>
+  <div class="q"><span class="lt">C</span><div><p class="qt">Klopt het? Speel af op echte snelheid.</p>
+    <button id="test" style="width:100%">▶ Speel af op echte snelheid</button>
+    <p class="hint">Valt de bal er echt zo uit? Dan klopt het. Zie je slow motion? Kies een andere fps. In Foto’s zie je de fps bij het (i)-icoontje.</p>
+    <details><summary>Frames kloppen niet?</summary><select id="vfpsSel" aria-label="Beelden per seconde in het videobestand"><option value="0">Automatisch</option><option>30</option><option>60</option><option>120</option><option>240</option></select></details></div></div>
+</section>
+
+<section class="pn" data-n="2" hidden>
+  <div class="sh"><span class="bd">2</span><h2>Start en eind</h2></div>
+  <div class="q"><span class="lt">A</span><div><p class="qt">Zoek het frame waarop de bal loslaat.</p>
+    <button id="mStart" class="main">Hier laat ik los</button><b class="chipv" id="oS"></b></div></div>
+  <div class="q"><span class="lt">B</span><div><p class="qt">Zoek het frame waarop de bal de grond raakt.</p>
+    <button id="mEnd" class="main">Hier raakt de bal de grond</button><b class="chipv" id="oE"></b></div></div>
+  <p class="res" id="oD"></p>
+</section>
+
+<section class="pn" data-n="3" hidden>
+  <div class="sh"><span class="bd">3</span><h2>Meetlat</h2></div>
+  <div class="q"><span class="lt">A</span><div><p class="qt">Hoe hoog viel de bal?</p>
+    <div class="row" id="hbtns"><button data-h="1">1,0 m</button><button data-h="1.5">1,5 m</button><button data-h="2">2,0 m</button><button data-h="2.5">2,5 m</button></div>
+    <div class="hc"><label for="hc">Andere hoogte:</label><input id="hc" inputmode="decimal" placeholder="1,2"><b>m</b></div></div></div>
+  <div class="q"><span class="lt">B</span><div><p class="qt">Plaats de meetlat.</p>
+    <p class="res" id="i3" style="margin-top:0"></p>
+    <button id="recal">↩ Opnieuw plaatsen</button></div></div>
+</section>
+
+<section class="pn" data-n="4" hidden>
+  <div class="sh"><span class="bd">4</span><h2>Meetpunten</h2></div>
+  <div class="q"><span class="lt">A</span><div><p class="qt" id="i4"></p>
+    <progress id="pg" value="0" max="1"></progress>
+    <p class="res" id="cap"></p>
+    <button id="undo">↩ Vorig punt opnieuw</button></div></div>
+</section>
+
+<section class="pn" data-n="5" hidden>
+  <div class="sh"><span class="bd">5</span><h2>Grafiek</h2></div>
+  <div class="r5">
+    <div class="cc"><canvas id="chart" role="img" aria-label="Diagram van afgelegde weg x tegen tijd t"></canvas></div>
+    <div>
+      <div class="box"><h3>Jouw gegevens</h3>
+        <ul class="facts"><li>Valhoogte <b id="fH"></b></li><li>Startframe <b id="fS"></b></li><li>Eindframe <b id="fE"></b></li><li>Aantal frames <b id="fD"></b></li><li>Tijd per frame <b id="fT"></b></li></ul>
+        <p class="hint">Reken hiermee verder op je werkblad.</p></div>
+      <div class="row" style="margin-top:12px"><button id="save">💾 Bewaar grafiek</button></div>
+      <details class="box" style="margin-top:12px"><summary>Meetwaarden</summary><table><thead><tr><th>Frame</th><th>Frames</th><th>t (s)</th><th>x (m)</th></tr></thead><tbody id="tb"></tbody></table></details>
+    </div>
+  </div>
+</section>
+
+<div class="foot"><button id="back">◀</button><button id="next" class="main">Volgende ▶</button></div>
+</div>
+</div>
+<nav id="rail" aria-label="Stappen"></nav>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const v=$('v'),cv=$('ov'),ctx=cv.getContext('2d');
+const dpr=Math.min(window.devicePixelRatio||1,3);
+const S={step:0,tok:0,fps:120,vfps:30,vauto:30,start:null,end:null,H:null,cal:[],pts:[],targets:[],key:'',loupe:null,test:false,loaded:false,strobeN:0,sT:0,cp:1};
+const f=(n,d)=>n.toFixed(d).replace('.',',');
+const num=s=>parseFloat(String(s).replace(',','.'));
+const LAB=['Video en fps','Start en eind','Meetlat','Meetpunten','Grafiek'];
+const frameNow=()=>Math.max(0,Math.round(v.currentTime*S.vfps-0.5));
+const total=()=>Math.floor((v.duration||0)*S.vfps);
+function seekFrame(n){if(!v.duration)return;n=Math.min(Math.max(0,total()-1),Math.max(0,n));v.currentTime=(n+0.5)/S.vfps}
+function put(id,t){const e=$(id);if(e.textContent!==t){e.textContent=t;if(t){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}}
+function confetti(){const c=['#ff2d7a','#f6c344','#2d7bb7','#1f9d8a','#6a4fc8'];
+  for(let i=0;i<40;i++){const e=document.createElement('i');e.className='cf';
+    e.style.cssText='left:'+(42+Math.random()*16)+'vw;top:38vh;background:'+c[i%5]+';--dx:'+((Math.random()-.5)*80)+'vw;--dy:'+(-Math.random()*30-5)+'vh;--r:'+(Math.random()*720)+'deg;animation-delay:'+Math.random()*.25+'s';
+    document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}}
+
+/* rechter stappenbalk */
+LAB.forEach((t,i)=>{const b=document.createElement('button');b.className='rb';b.title=t;b.onclick=()=>{if(i+1<S.step)go(i+1)};$('rail').appendChild(b)});
+
+/* ---------- stappen ---------- */
+function okStep(n){return[,S.loaded,S.start!=null&&S.end!=null,!!S.H&&S.cal.length===2,S.targets.length>0&&S.pts.length>=S.targets.length][n]}
+function go(n){
+  const dir=n>=S.step?1:-1,tok=++S.tok;
+  if(S.test)stopTest();v.pause();clearInterval(S.sT);S.step=n;
+  $('layout').className='layout s'+n;
+  const old=document.querySelector('.pn:not([hidden])'),nw=document.querySelector('.pn[data-n="'+n+'"]');
+  const swap=()=>{if(tok!==S.tok)return;
+    document.querySelectorAll('.pn').forEach(p=>{p.hidden=p!==nw;p.className='pn'});
+    void nw.offsetWidth;nw.className='pn in-'+(dir>0?'r':'l');
+    if(n===5)playChart()};
+  if(old&&old!==nw){old.className='pn out-'+(dir>0?'l':'r');setTimeout(swap,220)}else swap();
+  const bt=$('bt');bt.textContent=LAB[n-1];bt.classList.remove('sw');void bt.offsetWidth;bt.classList.add('sw');
+  const lg=$('logo');lg.classList.remove('hop');void lg.offsetWidth;lg.classList.add('hop');
+  if(n===2)seekFrame(S.start??0);
+  if(n===3)seekFrame(S.cal.length===1?S.end:S.start);
+  if(n===4)enter4();
+  render();window.scrollTo({top:0,behavior:'smooth'})}
+$('next').onclick=()=>{if(okStep(S.step))go(S.step+1)};
+$('back').onclick=()=>{if(S.step>1)go(S.step-1)};
+function enter4(){
+  const key=[S.start,S.end].join('|'),D=S.end-S.start,iv=Math.max(1,Math.round(D/20));
+  S.targets=[];for(let k=1;k*iv<=D;k++)S.targets.push(S.start+k*iv);
+  if(S.targets[S.targets.length-1]!==S.end)S.targets.push(S.end);
+  if(key!==S.key){S.pts=[];S.key=key}
+  if(S.pts.length>=S.targets.length){S.strobeN=S.pts.length;seekFrame(S.start)}
+  else{S.strobeN=0;seekFrame(S.targets[S.pts.length])}}
+function startStrobe(){S.strobeN=0;seekFrame(S.start);clearInterval(S.sT);
+  S.sT=setInterval(()=>{S.strobeN++;render();if(S.strobeN>=S.pts.length){clearInterval(S.sT);confetti()}},160)}
+
+/* ---------- stap 1 ---------- */
+function setFps(n){S.fps=n;render()}
+document.querySelectorAll('#fpsBtns button').forEach(b=>b.onclick=()=>setFps(+b.dataset.fps));
+$('vfpsSel').onchange=e=>{S.vfps=+e.target.value||S.vauto;S.start=S.end=null;S.pts=[];S.cal=[];S.key='';sliderMax();seekFrame(0);render()};
+function detect(){return new Promise(res=>{
+  if(!v.requestVideoFrameCallback)return res(30);
+  const t=[];let done=false;
+  const fin=()=>{if(done)return;done=true;v.pause();v.currentTime=0;
+    const d=[];for(let i=1;i<t.length;i++){const x=t[i]-t[i-1];if(x>0)d.push(x)}
+    if(d.length<4)return res(30);d.sort((a,b)=>a-b);const r=1/d[Math.floor(d.length/4)];
+    res([24,25,30,50,60,120,240].reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a))};
+  const cb=(n,m)=>{t.push(m.mediaTime);t.length>=20?fin():v.requestVideoFrameCallback(cb)};
+  v.requestVideoFrameCallback(cb);
+  v.play().then(()=>setTimeout(fin,2500)).catch(fin);
+})}
+$('file').onchange=e=>{const file=e.target.files[0];if(!file)return;
+  S.loaded=false;S.start=S.end=null;S.cal=[];S.pts=[];S.key='';
+  $('vinfo').textContent='Video wordt geladen…';
+  v.src=URL.createObjectURL(file);v.load();render()};
+v.addEventListener('loadedmetadata',async()=>{
+  sizeCanvas();S.vauto=await detect();S.vfps=+$('vfpsSel').value||S.vauto;S.loaded=true;
+  put('vinfo','✓ Video geladen');sliderMax();seekFrame(0);render()});
+function sliderMax(){$('slider').max=Math.max(0,total()-1)}
+$('test').onclick=()=>{
+  if(S.test)return stopTest();if(!S.loaded)return;
+  seekFrame(0);
+  v.addEventListener('seeked',()=>{v.playbackRate=S.fps/S.vfps;S.test=true;$('test').textContent='■ Stop';v.play()},{once:true})};
+function stopTest(already){S.test=false;v.playbackRate=1;$('test').textContent='▶ Speel af op echte snelheid';if(!already)v.pause()}
+v.addEventListener('pause',()=>{if(S.test)stopTest(true)});
+v.addEventListener('ended',()=>{if(S.test)stopTest(true)});
+v.addEventListener('play',()=>{const l=()=>{render();if(!v.paused)requestAnimationFrame(l)};l()});
+v.addEventListener('seeked',render);
+
+/* ---------- stap 2 ---------- */
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{v.pause();seekFrame(frameNow()+ +b.dataset.step)});
+$('slider').oninput=e=>{v.pause();seekFrame(+e.target.value)};
+$('mStart').onclick=()=>{S.start=frameNow();if(S.end!=null&&S.end<=S.start)S.end=null;S.pts=[];S.key='';render()};
+$('mEnd').onclick=()=>{const n=frameNow();if(S.start==null||n<=S.start){$('oD').textContent='Kies eerst de start. Het eind komt daarna.';$('oD').className='res no';return}S.end=n;S.pts=[];S.key='';render()};
+
+/* ---------- stap 3 ---------- */
+document.querySelectorAll('#hbtns button').forEach(b=>b.onclick=()=>{S.H=+b.dataset.h;$('hc').value='';render()});
+$('hc').oninput=e=>{const n=num(e.target.value);S.H=n>=0.05&&n<=20?n:null;render()};
+$('recal').onclick=()=>{S.cal=[];seekFrame(S.start);render()};
+
+/* ---------- stap 4 ---------- */
+$('undo').onclick=()=>{if(!S.pts.length)return;clearInterval(S.sT);S.strobeN=0;S.pts.pop();seekFrame(S.targets[S.pts.length]);render()};
+
+/* ---------- aanraken met vergrootglas ---------- */
+function mode(){if(S.step===3&&S.H&&S.cal.length<2)return'cal';if(S.step===4&&S.pts.length<S.targets.length)return'meas';return''}
+function pos(e){const r=cv.getBoundingClientRect();return{x:Math.min(r.width,Math.max(0,e.clientX-r.left)),y:Math.min(r.height,Math.max(0,e.clientY-r.top))}}
+cv.addEventListener('pointerdown',e=>{if(!mode())return;cv.setPointerCapture(e.pointerId);S.loupe=pos(e);e.preventDefault();draw()});
+cv.addEventListener('pointermove',e=>{if(!S.loupe)return;S.loupe=pos(e);e.preventDefault();draw()});
+cv.addEventListener('pointerup',e=>{if(!S.loupe)return;const p=pos(e);S.loupe=null;commit({x:p.x/cv.clientWidth,y:p.y/cv.clientHeight})});
+cv.addEventListener('pointercancel',()=>{S.loupe=null;draw()});
+function snap(p){const r=Math.round(v.videoWidth*0.045),c=document.createElement('canvas');c.width=c.height=2*r;
+  try{c.getContext('2d').drawImage(v,p.x*v.videoWidth-r,p.y*v.videoHeight-r,2*r,2*r,0,0,2*r,2*r)}catch(e){}return{c,r}}
+function commit(p){
+  const m=mode();
+  if(m==='cal'){S.cal.push(p);if(S.cal.length===1)seekFrame(S.end)}
+  else if(m==='meas'){const s=snap(p);S.pts.push({f:S.targets[S.pts.length],x:p.x,y:p.y,c:s.c,r:s.r});
+    if(S.pts.length<S.targets.length)seekFrame(S.targets[S.pts.length]);else startStrobe()}
+  render()}
+function xOf(p){const[a,b]=S.cal,vw=v.videoWidth||1,vh=v.videoHeight||1;
+  const dx=(b.x-a.x)*vw,dy=(b.y-a.y)*vh,d=dx*dx+dy*dy;if(!d)return 0;
+  return(((p.x-a.x)*vw*dx)+((p.y-a.y)*vh*dy))/d*S.H}
+
+/* ---------- tekenen op video ---------- */
+function sizeCanvas(){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);draw()}
+new ResizeObserver(sizeCanvas).observe(v);
+function label(t,x,y,al){ctx.font='bold 14px system-ui';ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t,x,y);ctx.fillStyle='#ffe066';ctx.fillText(t,x,y)}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}
+function draw(){
+  const W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
+  if(S.step>=3){
+    const P=S.cal.map(q=>({x:q.x*W,y:q.y*Hh}));
+    if(P.length===2&&S.H){
+      const dx=P[1].x-P[0].x,dy=P[1].y-P[0].y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+      ctx.lineCap='round';
+      [['rgba(0,0,0,.7)',6],['#ffd60a',3]].forEach(([c,w])=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(P[0].x,P[0].y);ctx.lineTo(P[1].x,P[1].y);ctx.stroke()});
+      const n=Math.floor(S.H/0.1+1e-9);
+      for(let i=0;i<=n;i++){const m=i/10,maj=i%5===0,len=maj?18:9,px=P[0].x+ux*L*m/S.H,py=P[0].y+uy*L*m/S.H;
+        [['rgba(0,0,0,.7)',4],['#ffd60a',2]].forEach(([c,w])=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+nx*len,py+ny*len);ctx.stroke()});
+        if(maj)label(f(m,1)+' m',px+nx*(len+6),py+ny*(len+6),nx>=0?'left':'right')}
+    }
+    if(S.step===3)P.forEach(p=>dot(p.x,p.y,6,'#ffd60a'));
+  }
+  if(S.step===4){
+    if(S.strobeN>0){
+      ctx.fillStyle='rgba(10,26,32,.5)';ctx.fillRect(0,0,W,Hh);const k=W/v.videoWidth;
+      S.pts.slice(0,S.strobeN).forEach(p=>{const x=p.x*W,y=p.y*Hh,r=p.r*k;
+        ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.drawImage(p.c,x-r,y-r,2*r,2*r);ctx.restore();
+        ctx.strokeStyle='#ff2d7a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke()});
+    }else{const cur=frameNow();
+      S.pts.forEach(p=>{const x=p.x*W,y=p.y*Hh;dot(x,y,p.f===cur?9:6,'#ff2d7a');
+        ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-12,y);ctx.lineTo(x+12,y);ctx.moveTo(x,y-12);ctx.lineTo(x,y+12);ctx.stroke()})}}
+  if(S.loupe)drawLoupe(W,Hh)}
+function drawLoupe(W,Hh){
+  const R=66,Z=3,{x,y}=S.loupe;
+  const cx=Math.min(W-R-4,Math.max(R+4,x));let cy=y-R-52;if(cy-R<4)cy=y+R+52;
+  const kx=v.videoWidth/W,ky=v.videoHeight/Hh,sw=2*R/Z*kx,sh=2*R/Z*ky;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(cx-R,cy-R,2*R,2*R);
+  try{ctx.drawImage(v,x*kx-sw/2,y*ky-sh/2,sw,sh,cx-R,cy-R,2*R,2*R)}catch(e){}
+  ctx.restore();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  ctx.strokeStyle='#ff2d7a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-R+6,cy);ctx.lineTo(cx+R-6,cy);ctx.moveTo(cx,cy-R+6);ctx.lineTo(cx,cy+R-6);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke()}
+
+/* ---------- weergave ---------- */
+function render(){
+  const st=S.step;if(!st)return;
+  put('bn',String(st));
+  document.querySelectorAll('.rb').forEach((b,i)=>{b.className='rb'+(i+1<st?' done':i+1===st?' cur':'');b.textContent=i+1<st?'✓':i+1;if(i+1===st)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('frameNo').textContent='Frame '+frameNow();$('slider').value=frameNow();
+  $('ft').textContent='Tijd per frame = 1 / '+S.fps+' = '+f(1/S.fps,5)+' s';
+  document.querySelectorAll('#fpsBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fps===S.fps));
+  put('oS',S.start!=null?'frame '+S.start+' ✓':'');put('oE',S.end!=null?'frame '+S.end+' ✓':'');
+  const D=S.end-S.start;
+  if(S.end!=null&&S.start!=null){$('oD').textContent='Aantal frames: '+D;$('oD').className='res'}else if($('oD').className==='res')$('oD').textContent='';
+  document.querySelectorAll('#hbtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.H&&!$('hc').value));
+  put('i3',!S.H?'Kies of typ de hoogte.':S.cal.length===0?'Tik op het midden van de bal.':S.cal.length===1?'Nu het eind. Tik op het midden van de bal.':'✓ De meetlat staat!');
+  $('recal').style.display=S.cal.length?'':'none';
+  const n=S.pts.length,T=S.targets.length;
+  $('i4').textContent=n<T?'Tik op het midden van de bal. Punt '+(n+1)+' van '+T:'Alle punten staan! 🎉';
+  $('cap').textContent=n>=T&&T?'Even veel tijd tussen de punten, maar de afstand wordt steeds groter.':'';
+  $('pg').max=Math.max(1,T);$('pg').value=n;$('undo').disabled=!n;
+  $('tag').style.display=st===3||st===4?'':'none';
+  $('tag').textContent=st===3?(S.cal.length===0?'Startframe':'Eindframe'):'Frame '+frameNow();
+  $('back').style.visibility=st>1?'visible':'hidden';
+  $('next').style.display=st===5?'none':'';
+  const ok=okStep(st);$('next').disabled=!ok;$('next').classList.toggle('ready',!!ok);
+  if(S.start!=null&&S.end!=null){
+    $('fH').textContent=S.H?f(S.H,2)+' m':'–';$('fS').textContent=S.start;$('fE').textContent=S.end;$('fD').textContent=D;$('fT').textContent=f(1/S.fps,5)+' s'}
+  draw();if(st===5&&!document.querySelector('.pn[data-n="5"]').hidden)chart()}
+
+/* ---------- grafiek met lijn ---------- */
+function niceStep(x){const b=10**Math.floor(Math.log10(x));for(const m of[1,2,5,10])if(m*b>=x)return[m*b,m===2?4:5]}
+function fit(r){let a4=0,a3=0,a2=0,c2=0,c1=0;r.forEach(({t,x})=>{a4+=t**4;a3+=t**3;a2+=t*t;c2+=x*t*t;c1+=x*t});
+  const d=a4*a2-a3*a3;if(Math.abs(d)<1e-12)return null;return{a:(c2*a2-a3*c1)/d,b:(a4*c1-a3*c2)/d}}
+function playChart(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){S.cp=1;chart();return}
+  const t0=performance.now()+350;S.cp=0;
+  const s=now=>{S.cp=Math.min(1,Math.max(0,(now-t0)/1800));chart();if(S.cp<1&&S.step===5)requestAnimationFrame(s);else if(S.step===5)confetti()};requestAnimationFrame(s)}
+function chart(){
+  const c=$('chart'),w=Math.max(280,Math.floor(c.parentElement.clientWidth-24)),h=Math.round(Math.min(Math.max(w*.66,340),600));
+  c.style.width=w+'px';c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;
+  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fff';g.fillRect(0,0,w,h);
+  const rows=S.cal.length===2?S.pts.map(p=>({f:p.f,t:(p.f-S.start)/S.fps,x:xOf(p)})):[];
+  $('tb').innerHTML=rows.map(r=>'<tr><td>'+r.f+'</td><td>'+(r.f-S.start)+'</td><td>'+f(r.t,3)+'</td><td>'+f(r.x,3)+'</td></tr>').join('');
+  const tD=Math.max(0.3,...rows.map(r=>r.t)),xD=Math.max(S.H||1,...rows.map(r=>r.x));
+  const[tS,tm]=niceStep(tD/6),[xS,xm]=niceStep(xD/6);
+  const tMax=Math.ceil(tD/tS-1e-9)*tS,xMax=Math.ceil(xD/xS-1e-9)*xS;
+  const L=66,T=50,R=20,B=16,pw=w-L-R,ph=h-T-B,X=t=>L+t/tMax*pw,Y=x=>T+x/xMax*ph;
+  const dec=s=>Math.max(0,-Math.floor(Math.log10(s)+1e-9));
+  const nT=Math.round(tMax/(tS/tm)),nX=Math.round(xMax/(xS/xm));
+  g.lineWidth=1;
+  for(let i=0;i<=nT;i++){g.strokeStyle=i%tm?'#e3ece9':'#9bb3b0';g.beginPath();g.moveTo(X(i*tS/tm),T);g.lineTo(X(i*tS/tm),T+ph);g.stroke()}
+  for(let i=0;i<=nX;i++){g.strokeStyle=i%xm?'#e3ece9':'#9bb3b0';g.beginPath();g.moveTo(L,Y(i*xS/xm));g.lineTo(L+pw,Y(i*xS/xm));g.stroke()}
+  g.strokeStyle='#10293e';g.lineWidth=2.5;g.strokeRect(L,T,pw,ph);
+  g.fillStyle='#10293e';g.font='14px Figtree,system-ui';g.textAlign='center';g.textBaseline='bottom';
+  for(let i=0;i*tS<=tMax+1e-9;i++)g.fillText(f(i*tS,dec(tS)),X(i*tS),T-6);
+  g.textAlign='right';g.textBaseline='middle';
+  for(let i=0;i*xS<=xMax+1e-9;i++)g.fillText(f(i*xS,dec(xS)),L-8,Y(i*xS));
+  g.font='bold 17px Figtree,system-ui';g.textAlign='center';g.textBaseline='top';g.fillText('tijd t (s)',L+pw/2,6);
+  g.save();g.translate(16,T+ph/2);g.rotate(-Math.PI/2);g.fillText('afstand x (m)',0,0);g.restore();
+  const m=rows.length>2?fit(rows):null,tEnd=Math.max(0,...rows.map(r=>r.t));
+  if(m){g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();g.strokeStyle='#2d7bb7';g.lineWidth=4.5;g.lineJoin='round';g.lineCap='round';g.beginPath();
+    for(let i=0;i<=80;i++){const t=tEnd*S.cp*i/80,x=m.a*t*t+m.b*t;i?g.lineTo(X(t),Y(x)):g.moveTo(X(t),Y(x))}
+    g.stroke();g.restore()}
+  const pt=(t,x)=>{g.beginPath();g.arc(X(t),Y(x),7.5,0,7);g.fillStyle='#ff2d7a';g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()};
+  pt(0,0);rows.slice(0,Math.ceil(S.cp*rows.length)).forEach(r=>pt(r.t,r.x))}
+new ResizeObserver(()=>{if(S.step===5&&S.cp===1&&!document.querySelector('.pn[data-n="5"]').hidden)chart()}).observe(document.body);
+$('save').onclick=()=>$('chart').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='xt-diagram.png';a.click()});
+$('again').onclick=()=>{if(S.step>1&&!confirm('Opnieuw beginnen? Je metingen worden gewist.'))return;
+  Object.assign(S,{start:null,end:null,H:null,cal:[],pts:[],targets:[],key:'',strobeN:0});$('hc').value='';go(1)};
+
+go(1);
+</script>
+</body>
+</html>
