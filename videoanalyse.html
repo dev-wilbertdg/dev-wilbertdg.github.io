@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Videoanalyse: meet snelheid met een video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--grid:#e6eaf0;--card:#fff;--ink:#18202f;--mute:#5a6780;--line:#dbe1ea;--acc:#1d5fbf;--on:#fff;--chip:#e7edf6;--ok:#13803f;--bad:#b42318;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--grid:#151d2c;--card:#172030;--ink:#e8edf5;--mute:#9aa8c0;--line:#2a3548;--acc:#6ea4ff;--on:#0b1220;--chip:#212c40;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:17px/1.45 Figtree,system-ui,"Segoe UI",sans-serif;padding:0 max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
+[hidden]{display:none!important}
+.w{max-width:1200px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0 10px}
+h1{font-size:1.25rem;margin:0}h1 small{display:block;font-size:.85rem;font-weight:400;color:var(--mute)}
+h2{font-size:1.25rem;margin:0 0 4px}h3{font-size:1rem;margin:0 0 4px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--acc)}
+button.pri,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px}
+#steps{display:flex;gap:6px;overflow-x:auto}
+.sb{display:flex;align-items:center;gap:8px;white-space:nowrap;border-color:transparent;background:transparent;color:var(--mute);padding:6px 12px}
+.sb .n{width:24px;height:24px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:.8rem}
+.sb.cur{background:var(--card);border-color:var(--line);color:var(--ink)}
+.sb.cur .n{background:var(--acc);color:var(--on)}
+.sb.done .n{background:var(--ok);color:var(--on)}
+@media(max-width:700px){.sb:not(.cur) .l{display:none}}
+.main{display:grid;gap:16px;margin-top:12px}
+@media(min-width:760px) and (orientation:landscape){.main{grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);align-items:start}#stage{position:sticky;top:12px}video{max-height:calc(100dvh - 215px)}}
+.main.s5{grid-template-columns:minmax(0,1fr)}
+.s5 #stage,.s1 #nav,.s3 #nav,.s4 #nav{display:none}
+.s5 #panel{background:none;border:0;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.vb{position:relative;width:fit-content;max-width:100%;margin:0 auto;line-height:0;background:#0a1118;border-radius:8px;overflow:hidden}
+video{display:block;max-width:100%;max-height:44dvh;width:auto;height:auto;min-width:280px;min-height:170px}
+#ov{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tag{position:absolute;left:8px;top:8px;line-height:1.2;background:rgba(10,17,24,.85);color:#fff;font-weight:600;font-size:.85rem;padding:5px 10px;border-radius:6px;pointer-events:none}
+#nav{margin-top:10px}#frameNo{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:40px;padding:0;border:0;accent-color:var(--acc)}
+.tools,.jump{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.jump{grid-template-columns:1fr 1fr;margin-top:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.g2 label{display:grid;gap:4px;font-size:.9rem;color:var(--mute)}.g2 input{width:100%}.warn{color:var(--bad);font-weight:600;margin:8px 0 0}
+.q{margin:18px 0}.qt{font-weight:700;margin:0 0 8px}
+.hint{font-size:.9rem;color:var(--mute);margin:6px 0 0}
+.res{font-weight:700;color:var(--ok);margin:8px 0 0}.res.no{color:var(--bad)}
+.ok{color:var(--ok);margin-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 90px}
+.fld{display:flex;gap:8px;align-items:center}.fld input{width:7em}
+.file{position:relative;display:block;text-align:center;padding:22px;border:2px dashed var(--line);border-radius:10px;font-weight:600;color:var(--acc)}
+.file:hover{border-color:var(--acc)}.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.cnt{display:flex;align-items:center;gap:10px}.cnt b{min-width:2ch;text-align:center;font-size:1.25rem}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.foot{display:flex;gap:10px;margin-top:20px;position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(4px + env(safe-area-inset-bottom,0px));z-index:2}.s5 .foot{background:none}.foot #next{flex:1}
+.r5{display:grid;gap:16px;margin-top:8px}
+@media(min-width:900px){.r5{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+#chart{display:block;margin:0 auto;max-width:100%}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.facts{list-style:none;margin:10px 0 0;padding:0}.facts li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}th{color:var(--mute);font-weight:600}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>Videoanalyse<small>Meet de snelheid van iets dat beweegt</small></h1><button id="again">Opnieuw beginnen</button></header>
+<nav id="steps" aria-label="Stappen"></nav>
+<div class="main s1" id="main">
+<div id="stage" class="card">
+  <div class="vb"><video id="v" playsinline muted preload="auto"></video><canvas id="ov"></canvas><div id="tag"></div></div>
+  <div id="nav"><div id="frameNo">Frame 0</div><input type="range" id="slider" min="0" max="0" value="0" aria-label="Tijdlijn"><div class="tools"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></div><div class="jump"><button id="jS" disabled>Naar begin</button><button id="jE" disabled>Naar einde</button></div></div>
+</div>
+<div id="panel" class="card">
+
+<section class="pn" data-n="1">
+  <h2>Video en fps</h2>
+  <div class="q"><p class="qt">A. Kies je video</p><label class="file">Kies een video van je apparaat<input type="file" id="file" accept="video/*"></label><p class="hint" id="vinfo"></p></div>
+  <div class="q"><p class="qt">B. Hoeveel beelden per seconde (fps) heeft je video?</p>
+    <div class="row" id="fpsBtns"><button data-fps="24">24</button><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120</button><button data-fps="240">240</button></div>
+    <p class="hint" id="ft"></p><p class="hint">Je vindt dit bij de video-info. Slow-motion is vaak 120 of 240.</p></div>
+  <div class="q"><p class="qt">C. Controleer</p><button id="test">Speel af op echte snelheid</button>
+    <p class="hint">Gaat het zo snel als in het echt? Dan klopt het. Zie je slow motion? Kies dan een andere fps.</p>
+    <details><summary>Tips voor een goede video</summary><p class="hint">Zet de camera stil, tegen iets aan of op een statief. Film recht van opzij. Zet de meetlat even ver van de camera als wat je meet. Zorg voor goed licht.</p></details><details><summary>Kloppen de frames niet?</summary><select id="vfpsSel" aria-label="Beelden per seconde in het bestand"><option value="0">Automatisch</option><option>24</option><option>30</option><option>60</option><option>120</option><option>240</option></select></details></div>
+</section>
+
+<section class="pn" data-n="2" hidden>
+  <h2>Begin en einde</h2><p class="hint" style="margin:0">Kies welk stuk van de video je meet. Zoek het frame met de tijdlijn en de knoppen −1 en +1.</p>
+  <div class="q"><p class="qt">A. Zoek het frame waarop je begint met meten.</p><button id="mStart" class="pri">Hier begin ik</button><b class="ok" id="oS"></b></div>
+  <div class="q"><p class="qt">B. Zoek het frame waarop je stopt met meten.</p><button id="mEnd" class="pri">Hier stop ik</button><b class="ok" id="oE"></b></div>
+  <p class="res" id="oD"></p>
+</section>
+
+<section class="pn" data-n="3" hidden>
+  <h2>Schaal</h2><p class="hint" style="margin:0">Kies iets met een bekende lengte, zoals een meetlint of een tegel. Het eerste punt dat je aanklikt is het nulpunt (0), bijvoorbeeld de vloer. Tik daarna op de plek met de bekende lengte, bijvoorbeeld 1 m hoger. Het voorwerp mag naar het nulpunt toe of ervan af bewegen.</p>
+  <div class="q"><p class="qt">A. Hoe lang is dat in het echt?</p><div class="fld"><input type="text" id="len" inputmode="decimal" placeholder="1,00" aria-label="Lengte"><select id="unit" aria-label="Eenheid"><option>m</option><option>cm</option></select></div>
+    <p class="hint">Het moet even ver van de camera staan als wat je gaat meten.</p></div>
+  <div class="q"><p class="qt">B. Tik eerst op het nulpunt en dan op het andere eind.</p><p class="res" id="i3" style="margin-top:0"></p><button id="recal">Opnieuw plaatsen</button></div>
+</section>
+
+<section class="pn" data-n="4" hidden>
+  <h2>Meetpunten</h2>
+  <div class="q"><p class="qt">A. Hoeveel meetpunten?</p><div class="cnt"><button id="nm" aria-label="Minder punten">−</button><b id="N"></b><button id="np" aria-label="Meer punten">+</button></div><p class="hint">Meer punten is nauwkeuriger, maar meer werk. Acht is meestal goed.</p></div>
+  <div class="q"><p class="qt" id="i4"></p><progress id="pg" value="0" max="1"></progress><p class="res" id="last"></p><button id="undo" style="margin-top:8px">Vorig punt opnieuw</button></div>
+</section>
+
+<section class="pn" data-n="5" hidden>
+  <h2>Resultaat</h2>
+  <div class="r5">
+    <div class="card"><canvas id="chart" role="img" aria-label="Diagram van afstand s tegen tijd t"></canvas></div>
+    <div>
+      <div class="card"><h3>Gemiddelde snelheid</h3><div class="big" id="vv"></div><div class="hint" id="kmh" style="margin:0"></div><p class="qt" id="fm" style="margin:10px 0 0"></p>
+        <ul class="facts"><li>Afgelegde weg <b id="fS"></b></li><li>Tijd <b id="fT"></b></li><li>Weg ÷ tijd <b id="fV"></b></li><li>Tijd per frame <b id="fF"></b></li></ul></div>
+      <div class="row" style="margin-top:12px"><button id="lin" aria-pressed="false">Rechte lijn</button><button id="dir">Verticale as omhoog</button></div><p class="hint" id="sel"></p><details class="card" style="margin-top:12px"><summary>Assenstelsel aanpassen</summary><p class="qt" style="margin:8px 0 6px">Wat staat er op de verticale as?</p><select id="aqS" aria-label="Grootheid"><option value="pos">Plaats s (t.o.v. het nulpunt)</option><option value="dist">Afgelegde weg</option></select><div class="row" style="margin-top:10px"><button id="asw" aria-pressed="false">Wissel de assen</button><button id="ars">Automatisch</button></div><div class="g2"><label>Horizontaal van<input type="text" id="x0" inputmode="decimal"></label><label>tot<input type="text" id="x1" inputmode="decimal"></label><label>Verticaal van<input type="text" id="y0" inputmode="decimal"></label><label>tot<input type="text" id="y1" inputmode="decimal"></label></div></details><div class="row" style="margin-top:12px"><button id="rep">Bewaar verslag</button><button id="save">Bewaar grafiek</button><button id="csv">Download tabel</button></div>
+      <details class="card" open style="margin-top:12px"><summary>Meetwaarden</summary><table><thead><tr><th>Punt</th><th>t (s)</th><th id="ths">s</th><th id="thv">v</th></tr></thead><tbody id="tb"></tbody></table></details>
+    </div>
+  </div>
+</section>
+
+<div class="foot"><button id="back">Terug</button><button id="next" class="pri">Volgende</button></div>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),v=$('v'),cv=$('ov'),ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,3);
+const S={step:0,fps:0,vfps:30,vauto:30,start:null,end:null,len:null,unit:'m',cal:[],N:8,pts:[],targets:[],key:'',loupe:null,test:false,loaded:false,down:null,lin:false,sel:-1,cg:null,warn:'',ax:{q:'pos',swap:false,x0:null,x1:null,y0:null,y1:null}};
+const f=(n,d)=>n.toFixed(d).replace('.',','),num=s=>parseFloat(String(s).replace(',','.'));
+const LAB=['Video','Interval','Schaal','Meetpunten','Resultaat'];
+const frameNow=()=>Math.max(0,Math.round(v.currentTime*S.vfps-.5)),total=()=>Math.floor((v.duration||0)*S.vfps);
+function seekFrame(n){if(!v.duration)return;n=Math.min(Math.max(0,total()-1),Math.max(0,n));v.currentTime=(n+.5)/S.vfps}
+
+LAB.forEach((t,i)=>{const b=document.createElement('button');b.className='sb';b.innerHTML='<span class="n"></span><span class="l">'+t+'</span>';b.onclick=()=>{if(i+1<S.step)go(i+1)};$('steps').appendChild(b)});
+
+/* ---------- stappen ---------- */
+function okStep(n){return[,S.loaded&&S.fps>0,S.start!=null&&S.end!=null,!!S.len&&S.cal.length===2,S.targets.length>0&&S.pts.length>=S.targets.length][n]}
+function go(n){
+  if(S.test)stopTest();v.pause();S.step=n;$('main').className='main s'+n;
+  document.querySelectorAll('.pn').forEach(p=>p.hidden=+p.dataset.n!==n);
+  if(n===2)seekFrame(S.start??0);
+  if(n===3)seekFrame(S.start);
+  if(n===4)enter4();
+  render();window.scrollTo({top:0,behavior:'smooth'})}
+$('next').onclick=()=>{if(okStep(S.step))go(S.step+1)};
+$('back').onclick=()=>{if(S.step>1)go(S.step-1)};
+function mkTargets(){const D=S.end-S.start,n=Math.min(S.N,D+1);S.targets=[];
+  for(let k=0;k<n;k++){const t=S.start+Math.round(k*D/(n-1));if(!S.targets.includes(t))S.targets.push(t)}}
+function enter4(){const key=[S.start,S.end,S.N].join('|');mkTargets();if(key!==S.key){S.pts=[];S.key=key}
+  seekFrame(S.targets[Math.min(S.pts.length,S.targets.length-1)])}
+$('nm').onclick=()=>{S.N=Math.max(3,S.N-1);enter4();render()};
+$('np').onclick=()=>{S.N=Math.min(20,S.N+1);enter4();render()};
+
+/* ---------- stap 1 ---------- */
+document.querySelectorAll('#fpsBtns button').forEach(b=>b.onclick=()=>{S.fps=+b.dataset.fps;render()});
+$('vfpsSel').onchange=e=>{S.vfps=+e.target.value||S.vauto;S.start=S.end=null;S.pts=[];S.cal=[];S.key='';sliderMax();seekFrame(0);render()};
+function detect(){return new Promise(res=>{
+  if(!v.requestVideoFrameCallback)return res(30);
+  const t=[];let done=false;
+  const fin=()=>{if(done)return;done=true;v.pause();v.currentTime=0;
+    const d=[];for(let i=1;i<t.length;i++){const x=t[i]-t[i-1];if(x>0)d.push(x)}
+    if(d.length<4)return res(30);d.sort((a,b)=>a-b);const r=1/d[Math.floor(d.length/4)];
+    res([24,25,30,50,60,120,240].reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a))};
+  const cb=(n,m)=>{t.push(m.mediaTime);t.length>=20?fin():v.requestVideoFrameCallback(cb)};
+  v.requestVideoFrameCallback(cb);
+  v.play().then(()=>setTimeout(fin,2500)).catch(fin)})}
+$('file').onchange=e=>{const file=e.target.files[0];if(!file)return;
+  S.loaded=false;S.start=S.end=null;S.cal=[];S.pts=[];S.key='';
+  $('vinfo').textContent='Video wordt geladen…';v.src=URL.createObjectURL(file);v.load();render()};
+v.addEventListener('loadedmetadata',async()=>{
+  sizeCanvas();S.vauto=await detect();S.vfps=+$('vfpsSel').value||S.vauto;S.loaded=true;
+  $('vinfo').textContent='✓ Video geladen. Het bestand speelt ongeveer '+S.vauto+' beelden per seconde af.';sliderMax();seekFrame(0);render()});
+function sliderMax(){$('slider').max=Math.max(0,total()-1)}
+$('test').onclick=()=>{
+  if(S.test)return stopTest();if(!S.loaded||!S.fps)return;
+  seekFrame(0);v.addEventListener('seeked',()=>{v.playbackRate=S.fps/S.vfps;S.test=true;$('test').textContent='Stop';v.play()},{once:true})};
+function stopTest(already){S.test=false;v.playbackRate=1;$('test').textContent='Speel af op echte snelheid';if(!already)v.pause()}
+v.addEventListener('pause',()=>{if(S.test)stopTest(true)});
+v.addEventListener('ended',()=>{if(S.test)stopTest(true)});
+v.addEventListener('play',()=>{const l=()=>{render();if(!v.paused)requestAnimationFrame(l)};l()});
+v.addEventListener('seeked',render);
+
+/* ---------- stap 2 ---------- */
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{v.pause();seekFrame(frameNow()+ +b.dataset.step)});
+$('slider').oninput=e=>{v.pause();seekFrame(+e.target.value)};
+$('mStart').onclick=()=>{S.start=frameNow();if(S.end!=null&&S.end<=S.start)S.end=null;S.pts=[];S.key='';render()};
+$('mEnd').onclick=()=>{const n=frameNow();
+  if(S.start==null||n<=S.start){$('oD').textContent='Kies eerst het begin. Het einde komt daarna.';$('oD').className='res no';return}
+  S.end=n;S.pts=[];S.key='';render()};
+
+/* ---------- stap 3 en 4 ---------- */
+$('len').oninput=e=>{const n=num(e.target.value);S.len=n>0?n:null;render()};
+$('unit').onchange=e=>{S.unit=e.target.value;render()};
+$('recal').onclick=()=>{S.cal=[];S.warn='';seekFrame(S.start);render()};
+$('undo').onclick=()=>{if(!S.pts.length)return;S.pts.pop();seekFrame(S.targets[S.pts.length]);render()};
+function mode(){if(S.step===3&&S.len&&S.cal.length<2)return'cal';if(S.step===4&&S.pts.length<S.targets.length)return'meas';return''}
+function pos(e){const r=cv.getBoundingClientRect();return{x:Math.min(r.width,Math.max(0,e.clientX-r.left)),y:Math.min(r.height,Math.max(0,e.clientY-r.top))}}
+cv.addEventListener('pointerdown',e=>{if(!mode())return;cv.setPointerCapture(e.pointerId);S.loupe=pos(e);e.preventDefault();draw()});
+cv.addEventListener('pointermove',e=>{if(!S.loupe)return;S.loupe=pos(e);e.preventDefault();draw()});
+cv.addEventListener('pointerup',e=>{if(!S.loupe)return;const p=pos(e);S.loupe=null;commit({x:p.x/cv.clientWidth,y:p.y/cv.clientHeight})});
+cv.addEventListener('pointercancel',()=>{S.loupe=null;draw()});
+function commit(p){const m=mode();
+  if(m==='cal'){if(S.cal.length===1&&Math.hypot((p.x-S.cal[0].x)*cv.clientWidth,(p.y-S.cal[0].y)*cv.clientHeight)<40)S.warn='De twee punten liggen te dicht bij elkaar. Tik verder uit elkaar.';else{S.warn='';S.cal.push(p)}}
+  else if(m==='meas'){S.pts.push({f:S.targets[S.pts.length],x:p.x,y:p.y});if(S.pts.length<S.targets.length)seekFrame(S.targets[S.pts.length])}
+  render()}
+
+/* s = plaats langs de meetlat, gemeten vanaf het eerste aangeklikte punt (nulpunt) */
+function rows(){if(S.cal.length<2||!S.pts.length||!S.len)return[];
+  const[a,b]=S.cal,w=v.videoWidth,h=v.videoHeight,dx=(b.x-a.x)*w,dy=(b.y-a.y)*h,d2=dx*dx+dy*dy||1;
+  const r=S.pts.map(p=>({t:(p.f-S.start)/S.fps,s:(((p.x-a.x)*w*dx+(p.y-a.y)*h*dy)/d2)*S.len}));
+  r.forEach((q,i)=>{q.d=Math.abs(q.s-r[0].s);q.v=i&&q.t>r[i-1].t?Math.abs(q.s-r[i-1].s)/(q.t-r[i-1].t):null});return r}
+
+function qfit(r){const n=r.length;let a=0,b=0,c=0,d=0,x=0,y=0,z=0;
+  r.forEach(({t,s})=>{a+=t;b+=t*t;c+=t**3;d+=t**4;x+=s;y+=s*t;z+=s*t*t});
+  const M=[[d,c,b,z],[c,b,a,y],[b,a,n,x]];
+  for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-12)return null;
+    for(let j=i+1;j<3;j++){const k=M[j][i]/M[i][i];for(let q=i;q<4;q++)M[j][q]-=k*M[i][q]}}
+  const o=[0,0,0];for(let i=2;i>=0;i--){let t=M[i][3];for(let j=i+1;j<3;j++)t-=M[i][j]*o[j];o[i]=t/M[i][i]}return o}
+
+/* ---------- tekenen op video ---------- */
+function sizeCanvas(){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);draw()}
+new ResizeObserver(sizeCanvas).observe(v);
+function label(t,x,y){ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t,x,y);ctx.fillStyle='#ffe066';ctx.fillText(t,x,y)}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(S.step>=3&&S.cal.length){const P=S.cal.map(q=>({x:q.x*W,y:q.y*H}));
+    if(P.length===2){ctx.lineCap='round';
+      [['rgba(0,0,0,.7)',6],['#ffd60a',3]].forEach(([c,w])=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(P[0].x,P[0].y);ctx.lineTo(P[1].x,P[1].y);ctx.stroke()});
+      if(S.len)label((S.len+' '+S.unit).replace('.',','),P[1].x,P[1].y-16)}
+    P.forEach(p=>dot(p.x,p.y,6,'#ffd60a'));label('0',P[0].x,P[0].y-16)}
+  if(S.step===4){const cur=frameNow();
+    S.pts.forEach(p=>{const x=p.x*W,y=p.y*H;dot(x,y,p.f===cur?8:5,'#ff3b6b');
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-11,y);ctx.lineTo(x+11,y);ctx.moveTo(x,y-11);ctx.lineTo(x,y+11);ctx.stroke()})}
+  if(S.loupe)drawLoupe(W,H)}
+function drawLoupe(W,H){
+  const R=66,Z=3,{x,y}=S.loupe,cx=Math.min(W-R-4,Math.max(R+4,x));let cy=y-R-52;if(cy-R<4)cy=y+R+52;
+  const kx=v.videoWidth/W,ky=v.videoHeight/H,sw=2*R/Z*kx,sh=2*R/Z*ky;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(cx-R,cy-R,2*R,2*R);
+  try{ctx.drawImage(v,x*kx-sw/2,y*ky-sh/2,sw,sh,cx-R,cy-R,2*R,2*R)}catch(e){}
+  ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  ctx.strokeStyle='#ff3b6b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-R+6,cy);ctx.lineTo(cx+R-6,cy);ctx.moveTo(cx,cy-R+6);ctx.lineTo(cx,cy+R-6);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke()}
+
+/* ---------- weergave ---------- */
+function render(){
+  const st=S.step;if(!st)return;
+  document.querySelectorAll('.sb').forEach((b,i)=>{b.className='sb'+(i+1<st?' done':i+1===st?' cur':'');b.firstChild.textContent=i+1<st?'✓':i+1;
+    if(i+1===st)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('frameNo').textContent='Frame '+frameNow();$('slider').value=frameNow();$('jS').disabled=S.start==null;$('jE').disabled=S.end==null;
+  $('ft').textContent=S.fps?'Tijd per frame = 1 / '+S.fps+' = '+f(1/S.fps,5)+' s':'Kies het aantal fps.';
+  document.querySelectorAll('#fpsBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fps===S.fps));
+  $('oS').textContent=S.start!=null?'frame '+S.start+' ✓':'';$('oE').textContent=S.end!=null?'frame '+S.end+' ✓':'';
+  if(S.start!=null&&S.end!=null){const D=S.end-S.start;$('oD').textContent='Duur: '+D+' frames'+(S.fps?' = '+f(D/S.fps,3)+' s':'');$('oD').className='res'}
+  else if($('oD').className==='res')$('oD').textContent='';
+  $('i3').textContent=S.warn||(!S.len?'Typ eerst de lengte.':S.cal.length===0?'Tik op het nulpunt (0), bijvoorbeeld de vloer. Houd vast voor het vergrootglas, sleep en laat los.':S.cal.length===1?'Tik nu op het andere eind.':'✓ De schaal staat!');
+  $('recal').style.display=S.cal.length?'':'none';
+  const n=S.pts.length,T=S.targets.length,r=rows(),l=r[r.length-1];
+  $('N').textContent=T||S.N;
+  $('i4').textContent=n<T?'B. Houd vast op het voorwerp, sleep naar het midden en laat los. Punt '+(n+1)+' van '+T:'✓ Alle punten staan!';
+  $('last').textContent=l&&n>1?'Laatste punt: t = '+f(l.t,2)+' s, verplaatst = '+f(l.d,2)+' '+S.unit:'';
+  $('pg').max=Math.max(1,T);$('pg').value=n;$('undo').disabled=!n;
+  $('tag').style.display=st===3||st===4?'':'none';$('tag').textContent='Frame '+frameNow();
+  $('back').style.visibility=st>1?'visible':'hidden';$('next').style.display=st===5?'none':'';$('next').disabled=!okStep(st);
+  draw();if(st===5)results()}
+
+/* ---------- resultaat ---------- */
+function niceStep(x){const b=10**Math.floor(Math.log10(x));for(const m of[1,2,5,10])if(m*b>=x)return[m*b,m===2?4:5]}
+function results(){const r=rows();if(!r.length)return;
+  const e=r[r.length-1],u=S.unit,k=u==='m'?3.6:.036,vm=e.t?e.d/e.t:0,dn=S.down??false;
+  const iv=r.map(q=>q.v).filter(x=>x!=null),m=iv.length>>1,av=a=>a.reduce((x,y)=>x+y,0)/a.length,a1=iv.length>1?av(iv.slice(0,m)):0,a2=iv.length>1?av(iv.slice(m)):0;
+  $('vv').textContent=f(vm,2)+' '+u+'/s';$('kmh').textContent='ongeveer '+f(vm*k,1)+' km/h';
+  $('fm').textContent=iv.length<2?'':Math.abs(a2-a1)<.2*Math.max(Math.abs(a1),Math.abs(a2))?'De snelheid blijft ongeveer gelijk. De lijn is bijna recht.':a2>a1?'De snelheid wordt groter. De lijn buigt.':'De snelheid wordt kleiner. De lijn buigt.';
+  $('fS').textContent=f(e.d,2)+' '+u;$('fT').textContent=f(e.t,2)+' s';$('fV').textContent=f(vm,2)+' '+u+'/s';$('fF').textContent=f(1/S.fps,5)+' s';
+  $('ths').textContent='s ('+u+')';$('thv').textContent='v ('+u+'/s)';
+  $('tb').innerHTML=r.map((q,i)=>'<tr'+(i===S.sel?' style="font-weight:700;background:var(--chip)"':'')+'><td>'+(i+1)+'</td><td>'+f(q.t,3)+'</td><td>'+f(q.s,3)+'</td><td>'+(q.v==null?'–':f(q.v,2))+'</td></tr>').join('');
+  $('sel').textContent=S.sel>=0?'Punt '+(S.sel+1)+': t = '+f(r[S.sel].t,2)+' s, s = '+f(r[S.sel].s,2)+' '+u:'Tik op een punt in de grafiek voor de waarden.';
+  $('dir').textContent='Verticale as '+(dn?'omlaag':'omhoog');$('lin').setAttribute('aria-pressed',S.lin);$('aqS').value=S.ax.q;
+  chart(r,dn)}
+function chart(r,dn){
+  const c=$('chart'),A=S.ax,u=S.unit,key=A.q==='dist'?'d':'s',sw=A.swap,w=Math.max(280,Math.floor(c.parentElement.clientWidth-32)),h=Math.round(Math.min(Math.max(w*.62,300),520)),g=c.getContext('2d'),cs=getComputedStyle(document.documentElement),C=k=>cs.getPropertyValue(k).trim();
+  c.style.width=w+'px';c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=C('--card');g.fillRect(0,0,w,h);
+  const hx=q=>sw?q[key]:q.t,vy=q=>sw?q.t:q[key],e=r[r.length-1];
+  const rg=(a,o0,o1)=>{let lo=Math.min(0,...a),hi=Math.max(...a);if(hi-lo<.1)hi=lo+.1;const[st]=niceStep((hi-lo)/6);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;
+    let l=o0??lo,H=o1??hi;if(H<=l){l=lo;H=hi}const[s,m]=niceStep((H-l)/6);return{lo:l,hi:H,s,m}};
+  const XR=rg(r.map(hx),A.x0,A.x1),YR=rg(r.map(vy),A.y0,A.y1);
+  const L=58,T=dn?50:14,R=16,B=dn?14:50,pw=w-L-R,ph=h-T-B,X=v=>L+(v-XR.lo)/(XR.hi-XR.lo)*pw,Y=v=>{const k=(v-YR.lo)/(YR.hi-YR.lo);return dn?T+k*ph:T+ph-k*ph},dec=s=>Math.max(0,-Math.floor(Math.log10(s)+1e-9));
+  const ticks=a=>{const o=[];for(let k=Math.ceil(a.lo*a.m/a.s-1e-9);k<=Math.floor(a.hi*a.m/a.s+1e-9);k++)o.push([k*a.s/a.m,k%a.m===0]);return o};
+  [['x',XR],['y',YR]].forEach(([ax,a])=>ticks(a).forEach(([v,mj])=>{g.lineWidth=1;g.strokeStyle=mj?C('--mute'):C('--line');g.globalAlpha=mj?.45:1;g.beginPath();
+    if(ax==='x'){g.moveTo(X(v),T);g.lineTo(X(v),T+ph)}else{g.moveTo(L,Y(v));g.lineTo(L+pw,Y(v))}g.stroke()}));
+  g.globalAlpha=1;g.strokeStyle=C('--ink');g.lineWidth=1.5;g.strokeRect(L,T,pw,ph);
+  g.fillStyle=C('--ink');g.font='13px Figtree,system-ui';g.textAlign='center';g.textBaseline=dn?'bottom':'top';
+  ticks(XR).filter(k=>k[1]).forEach(([v])=>g.fillText(f(v,dec(XR.s)),X(v),dn?T-6:T+ph+6));
+  g.textAlign='right';g.textBaseline='middle';
+  ticks(YR).filter(k=>k[1]).forEach(([v])=>g.fillText(f(v,dec(YR.s)),L-8,Y(v)));
+  const vl=(A.q==='dist'?'afgelegde weg (':'plaats s (')+u+')',tl='tijd t (s)';
+  g.font='bold 15px Figtree,system-ui';g.textAlign='center';g.textBaseline=dn?'top':'bottom';g.fillText(sw?vl:tl,L+pw/2,dn?4:h-4);
+  g.save();g.translate(16,T+ph/2);g.rotate(-Math.PI/2);g.textBaseline='top';g.fillText(sw?tl:vl,0,-6);g.restore();
+  $('x0').placeholder=f(XR.lo,2);$('x1').placeholder=f(XR.hi,2);$('y0').placeholder=f(YR.lo,2);$('y1').placeholder=f(YR.hi,2);
+  const P=q=>[X(hx(q)),Y(vy(q))];
+  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();g.lineCap='round';g.lineJoin='round';
+  if(S.lin){g.setLineDash([8,6]);g.strokeStyle=C('--ok');g.lineWidth=2.5;g.beginPath();g.moveTo(...P(r[0]));g.lineTo(...P(e));g.stroke();g.setLineDash([])}
+  const q=r.length>2?qfit(r.map(p=>({t:p.t,s:p[key]}))):null;g.strokeStyle=C('--acc');g.lineWidth=3.5;g.beginPath();
+  for(let i=0;i<=80;i++){const t=e.t*i/80,val=q?q[0]*t*t+q[1]*t+q[2]:r[0][key]+(e[key]-r[0][key])*i/80,x=X(sw?val:t),y=Y(sw?t:val);i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();
+  r.forEach((p,i)=>{const[x,y]=P(p);g.beginPath();g.arc(x,y,i===S.sel?9:6,0,7);g.fillStyle=C('--ink');g.fill();g.lineWidth=2;g.strokeStyle=C('--card');g.stroke()});
+  g.restore();S.cg={P}}
+new ResizeObserver(()=>{if(S.step===5)results()}).observe(document.body);
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+$('save').onclick=()=>$('chart').toBlob(b=>save(b,'s-t-diagram.png'));
+$('csv').onclick=()=>{const r=rows();save(new Blob(['\ufeffpunt;frame;t (s);s ('+S.unit+');v ('+S.unit+'/s)\n'+r.map((q,i)=>[i+1,S.pts[i].f,f(q.t,4),f(q.s,4),q.v==null?'':f(q.v,4)].join(';')).join('\n')],{type:'text/csv'}),'meetwaarden.csv')};
+$('rep').onclick=()=>{const r=rows(),c=$('chart'),cs=getComputedStyle(document.documentElement),u=S.unit,lh=24*dpr,e=r[r.length-1],o=document.createElement('canvas');
+  o.width=c.width;o.height=c.height+lh*(r.length+3);const g=o.getContext('2d');g.fillStyle=cs.getPropertyValue('--card');g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0);
+  g.fillStyle=cs.getPropertyValue('--ink');g.font=15*dpr+'px Figtree,system-ui';g.textAlign='left';g.textBaseline='top';
+  [$('vv').textContent+' gemiddelde snelheid ('+$('kmh').textContent+')','Verplaatst: '+f(e.d,2)+' '+u+' in '+f(e.t,2)+' s'].concat(r.map((q,i)=>(i+1)+'.  t = '+f(q.t,2)+' s   s = '+f(q.s,2)+' '+u+(q.v==null?'':'   v = '+f(q.v,2)+' '+u+'/s'))).forEach((t,i)=>g.fillText(t,12*dpr,c.height+lh*i+8*dpr));
+  o.toBlob(b=>save(b,'verslag.png'))};
+$('aqS').onchange=e=>{S.ax.q=e.target.value;results()};
+const axReset=()=>{Object.assign(S.ax,{x0:null,x1:null,y0:null,y1:null});['x0','x1','y0','y1'].forEach(k=>$(k).value='')};
+$('asw').onclick=()=>{S.ax.swap=!S.ax.swap;$('asw').setAttribute('aria-pressed',S.ax.swap);axReset();results()};
+$('ars').onclick=()=>{axReset();results()};
+['x0','x1','y0','y1'].forEach(k=>$(k).oninput=e=>{const n=num(e.target.value);S.ax[k]=isNaN(n)?null:n;results()});
+$('lin').onclick=()=>{S.lin=!S.lin;results()};
+$('dir').onclick=()=>{S.down=!(S.down??false);results()};
+$('chart').onclick=ev=>{const r=rows(),b=ev.target.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let best=-1,d=1600;
+  r.forEach((q,i)=>{const[px,py]=S.cg.P(q),m=(px-x)**2+(py-y)**2;if(m<d){d=m;best=i}});S.sel=best;results()};
+$('jS').onclick=()=>{v.pause();seekFrame(S.start)};$('jE').onclick=()=>{v.pause();seekFrame(S.end)};
+addEventListener('keydown',e=>{if(S.step!==2||!/^Arrow(Left|Right)$/.test(e.key)||e.target.tagName==='INPUT')return;e.preventDefault();v.pause();seekFrame(frameNow()+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?5:1))});
+$('again').onclick=()=>{if(S.step>1&&!confirm('Opnieuw beginnen? Je metingen worden gewist.'))return;
+  Object.assign(S,{start:null,end:null,len:null,cal:[],pts:[],targets:[],key:''});$('len').value='';go(1)};
+
+go(1);
+</script>
+</body>
+</html>
