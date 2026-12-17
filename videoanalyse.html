@@ -213,12 +213,15 @@ function rows(){if(S.cal.length<2||!S.pts.length||!S.len)return[];
   const r=S.pts.map(p=>({t:(p.f-S.start)/S.fps,s:(((p.x-a.x)*w*dx+(p.y-a.y)*h*dy)/d2)*S.len}));
   r.forEach((q,i)=>{q.d=Math.abs(q.s-r[0].s);q.v=i&&q.t>r[i-1].t?Math.abs(q.s-r[i-1].s)/(q.t-r[i-1].t):null});return r}
 
-function qfit(r){const n=r.length;let a=0,b=0,c=0,d=0,x=0,y=0,z=0;
-  r.forEach(({t,s})=>{a+=t;b+=t*t;c+=t**3;d+=t**4;x+=s;y+=s*t;z+=s*t*t});
-  const M=[[d,c,b,z],[c,b,a,y],[b,a,n,x]];
-  for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-12)return null;
-    for(let j=i+1;j<3;j++){const k=M[j][i]/M[i][i];for(let q=i;q<4;q++)M[j][q]-=k*M[i][q]}}
-  const o=[0,0,0];for(let i=2;i>=0;i--){let t=M[i][3];for(let j=i+1;j<3;j++)t-=M[i][j]*o[j];o[i]=t/M[i][i]}return o}
+/* vloeiende lijn die door alle punten gaat zonder te overschieten (monotone kubische interpolatie) */
+function pchip(x,y){const n=x.length,h=[],d=[],m=new Array(n).fill(0);
+  for(let i=0;i<n-1;i++){h[i]=x[i+1]-x[i];d[i]=(y[i+1]-y[i])/h[i]}
+  if(n===2)m[0]=m[1]=d[0];
+  else{for(let i=1;i<n-1;i++)if(d[i-1]*d[i]>0){const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=(a+b)/(a/d[i-1]+b/d[i])}
+    const end=(h0,h1,d0,d1)=>{let k=((2*h0+h1)*d0-h0*d1)/(h0+h1);if(k*d0<=0)k=0;else if(d0*d1<=0&&Math.abs(k)>3*Math.abs(d0))k=3*d0;return k};
+    m[0]=end(h[0],h[1],d[0],d[1]);m[n-1]=end(h[n-2],h[n-3],d[n-2],d[n-3])}
+  return t=>{let i=0;while(i<n-2&&t>x[i+1])i++;const q=(t-x[i])/h[i],q2=q*q,q3=q2*q;
+    return(2*q3-3*q2+1)*y[i]+(q3-2*q2+q)*h[i]*m[i]+(-2*q3+3*q2)*y[i+1]+(q3-q2)*h[i]*m[i+1]}}
 
 /* ---------- tekenen op video ---------- */
 function sizeCanvas(){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);draw()}
@@ -304,8 +307,8 @@ function chart(r,dn){
   const P=q=>[X(hx(q)),Y(vy(q))];
   g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();g.lineCap='round';g.lineJoin='round';
   if(S.lin){g.setLineDash([8,6]);g.strokeStyle=C('--ok');g.lineWidth=2.5;g.beginPath();g.moveTo(...P(r[0]));g.lineTo(...P(e));g.stroke();g.setLineDash([])}
-  const q=r.length>2?qfit(r.map(p=>({t:p.t,s:p[key]}))):null;g.strokeStyle=C('--acc');g.lineWidth=3.5;g.beginPath();
-  for(let i=0;i<=80;i++){const t=e.t*i/80,val=q?q[0]*t*t+q[1]*t+q[2]:r[0][key]+(e[key]-r[0][key])*i/80,x=X(sw?val:t),y=Y(sw?t:val);i?g.lineTo(x,y):g.moveTo(x,y)}
+  const pf=pchip(r.map(p=>p.t),r.map(p=>p[key]));g.strokeStyle=C('--acc');g.lineWidth=3.5;g.beginPath();
+  for(let i=0;i<=160;i++){const t=e.t*i/160,val=pf(t),x=X(sw?val:t),y=Y(sw?t:val);i?g.lineTo(x,y):g.moveTo(x,y)}
   g.stroke();
   r.forEach((p,i)=>{const[x,y]=P(p);g.beginPath();g.arc(x,y,i===S.sel?9:6,0,7);g.fillStyle=C('--ink');g.fill();g.lineWidth=2;g.strokeStyle=C('--card');g.stroke()});
   g.restore();S.cg={P}}
